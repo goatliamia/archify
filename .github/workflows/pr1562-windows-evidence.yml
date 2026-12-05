@@ -37,16 +37,18 @@ jobs:
       - name: Run the diff-view browser file on the exact revision
         shell: pwsh
         env:
+          ARCHIFY_CHROME_NO_SANDBOX: '1'
           ARCHIFY_CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: |
           git rev-parse HEAD
           node -p 'process.platform + " " + process.version'
-          & $env:ARCHIFY_CHROME --version
+          (Get-Item $env:ARCHIFY_CHROME).VersionInfo.ProductVersion
           node --test test/code-analysis-browser.test.mjs
           exit $LASTEXITCODE
       - name: Run deferred-source code analysis browser checks
         if: ${{ !cancelled() && matrix.name == 'final-head' }}
         shell: pwsh
         env:
+          ARCHIFY_CHROME_NO_SANDBOX: '1'
           ARCHIFY_CHROME: ${{ steps.chrome.outputs.chrome-path }}
         run: node --test test/code-analysis-review-browser.test.mjs
