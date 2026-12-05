@@ -13,12 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: original-base
-            sha: 506ec6d1e903bccf455660c903944f4275e369c1
           - name: clean-dev
-            sha: e5591b521253f2650a8fadd017537109ff73d2d1
+            sha: 3cd389d6a79d70e779dcd031d8edaf913d34677a
           - name: final-head
-            sha: 81de0c417901a6e33574592bc37f2be78477bf0c
+            sha: a584c9f8d0ddb5331b357894c47dc2e298954770
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
