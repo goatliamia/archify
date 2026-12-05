@@ -1,26 +1,17 @@
-name: PR 1562 Windows browser evidence
+name: PR 1562 baseline review-browser control
 on:
   push:
     branches: [codex/pr1562-windows-evidence-81de0c4]
 permissions:
   contents: read
 jobs:
-  diff-view:
-    name: Windows browser (${{ matrix.name }})
+  compare:
     runs-on: windows-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: clean-dev
-            sha: 3cd389d6a79d70e779dcd031d8edaf913d34677a
-          - name: final-head
-            sha: a584c9f8d0ddb5331b357894c47dc2e298954770
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ matrix.sha }}
+          ref: 3cd389d6a79d70e779dcd031d8edaf913d34677a
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -32,7 +23,7 @@ jobs:
           chrome-version: stable
       - uses: ./.github/actions/setup-pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Run the diff-view browser file on the exact revision
+      - name: Check the existing review-browser suite on clean dev
         shell: pwsh
         env:
           ARCHIFY_CHROME_NO_SANDBOX: '1'
@@ -41,12 +32,5 @@ jobs:
           git rev-parse HEAD
           node -p 'process.platform + " " + process.version'
           (Get-Item $env:ARCHIFY_CHROME).VersionInfo.ProductVersion
-          node --test test/code-analysis-browser.test.mjs
+          node --test test/code-analysis-review-browser.test.mjs
           exit $LASTEXITCODE
-      - name: Run deferred-source code analysis browser checks
-        if: ${{ !cancelled() && matrix.name == 'final-head' }}
-        shell: pwsh
-        env:
-          ARCHIFY_CHROME_NO_SANDBOX: '1'
-          ARCHIFY_CHROME: ${{ steps.chrome.outputs.chrome-path }}
-        run: node --test test/code-analysis-review-browser.test.mjs
